@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记工</title>
+<meta name="theme-color" content="#e8590c">
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="icon" type="image/png" href="static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="记工">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<div id="app-view">
+  <aside id="sidebar">
+    <div class="brand"><span class="brand-mark" id="brand-mark">工</span><span id="brand-name">记工</span></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div id="user-info" class="small muted"></div>
+      <button class="btn ghost" id="btn-profile">设置</button>
+      <button class="btn ghost" id="logout-btn">退出登录</button>
+    </div>
+  </aside>
+  <div id="main">
+    <header id="topbar">
+      <span class="brand-mark sm" id="brand-mark-m">工</span>
+      <span id="page-title">记工</span>
+      <span class="sp"></span>
+      <span id="top-name" class="small muted"></span>
+      <button id="sync-btn" class="sync-pill warn" title="同步状态（点按立即同步）">本地模式</button>
+    </header>
+    <div id="offline-banner" class="hidden"><span>未登录 · 现在记的先存在本机，登录后自动同步</span><button class="btn sm primary" id="offline-login">去登录</button></div>
+    <div id="guard-banner" class="hidden"><span>⚠ 服务器数据异常变空，已暂停同步覆盖，本机数据完好无损。先别清除本机数据，请先恢复服务器（用「考勤表」备份整库还原），数据恢复后同步会自动恢复正常。</span></div>
+    <main id="content"></main>
+  </div>
+</div>
+
+<nav id="tabbar"></nav>
+
+<div id="modal-mask" class="hidden">
+  <div id="modal">
+    <div id="modal-head"><span id="modal-title"></span><button id="modal-close" aria-label="关闭">✕</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="static/qrcode.min.js"></script>
+<script src="static/app.js"></script>
+<script>
+/* 启动看门狗：app.js 若因系统 WebView 太旧等原因没跑起来，8 秒后在内容区给出路，而不是白屏 */
+setTimeout(function () {
+  if (window.__jgBooted) return;
+  var c = document.getElementById('content');
+  if (c && !c.innerHTML) {
+    c.innerHTML = '<div class="card" style="margin:16px"><h3>应用没能启动</h3><p class="small">可能是手机的系统 WebView 版本太旧。请在应用商店更新「Android System WebView」后重开本应用；也可以用手机浏览器打开记工的网页版照常记工。</p></div>';
+  }
+}, 8000);
+</script>
+<script>
+/* 扫码带进来的工地 code 先存下，进应用后自动预选工地（本地模式同样有效） */
+(function () {
+  try {
+    var code = new URLSearchParams(location.search).get('site_code');
+    if (code) localStorage.setItem('jg_site_code', code);
+  } catch (e) {}
+  /* Service Worker 只在 http(s) 下注册；安卓 App 里是本地文件，跳过（本地模式本来就离线可用） */
+  if (location.protocol.indexOf('http') === 0 && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
