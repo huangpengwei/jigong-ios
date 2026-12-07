@@ -6,6 +6,8 @@
 	<string>记工</string>
 	<key>CFBundleName</key>
 	<string>Jigong</string>
+	<key>CFBundleExecutable</key>
+	<string>Jigong</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.jigong.client</string>
 	<key>CFBundleVersion</key>
